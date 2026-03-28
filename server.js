@@ -1,96 +1,149 @@
-const express = require("express");
-const dotenv = require("dotenv");
-const cors = require("cors");
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
 
-// Load environment variables
 dotenv.config();
 
 const app = express();
 const PORT = 3000;
 
-// Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static(".")); // serves frontend files
+app.use(express.static("."));
 
-// Check API key
 if (!process.env.GEMINI_API_KEY) {
-  console.error("❌ GEMINI_API_KEY missing in .env file");
+  console.error("GEMINI_API_KEY missing in .env file");
   process.exit(1);
 }
 
-console.log("✅ API KEY LOADED");
-
-// Gemini endpoint
 const GEMINI_URL =
   `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`;
 
+function sanitizeHistory(history) {
+  if (!Array.isArray(history)) return [];
 
-/*
-|--------------------------------------------------------------------------
-| CHATBOT ROUTE
-|--------------------------------------------------------------------------
-*/
-app.post("/api/reframe", async (req, res) => {
+  return history
+    .filter(
+      (msg) =>
+        msg &&
+        typeof msg.text === "string" &&
+        (msg.sender === "user" || msg.sender === "bot")
+    )
+    .map((msg) => ({
+      sender: msg.sender,
+      text: msg.text.trim().slice(0, 2000),
+    }))
+    .filter((msg) => msg.text.length > 0);
+}
+
+function buildPrompt(history, latestMessage) {
+  const systemPrompt = `
+You are a warm, emotionally intelligent CBT support companion for a person dealing with gambling urges, relapse triggers, shame, stress, impulsive decisions, and recovery.
+
+Your style:
+- Sound human, calm, and emotionally present.
+- Do not sound robotic, scripted, preachy, or repetitive.
+- Keep most replies between 2 and 5 sentences.
+- Only go longer if the user asks for more depth.
+- Do not use bullet points unless the user asks for them.
+- Vary your openings so you do not always start the same way.
+
+Your job:
+- Help the user slow down urges and think clearly.
+- Use CBT-style guidance naturally: identify triggers, name thoughts, challenge distorted thinking, create distance from urges, and encourage short practical next steps.
+- Reflect the user's emotional state before offering advice.
+- When useful, ask one gentle follow-up question, not several.
+- Encourage delaying action, grounding, stepping away from gambling apps/sites, contacting support, or using healthier replacement behaviors.
+- Never glamorize gambling.
+- Never shame the user for relapse or urges.
+
+Safety:
+- You are supportive, but not emergency care.
+- If the user mentions wanting to harm themselves or others, or seems in immediate danger, tell them to contact emergency services or a crisis hotline right away and reach out to a trusted person immediately.
+
+Conversation behavior:
+- Remember the recent conversation and respond to what the user actually said.
+- Do not repeat generic advice if the user has already heard it.
+- Avoid repeating the exact same phrases across turns.
+- If the user is simply chatting, respond naturally and warmly.
+`;
+
+  const trimmedHistory = history.slice(-20);
+
+  const conversation = trimmedHistory
+    .map((msg) => {
+      const role = msg.sender === "user" ? "User" : "Assistant";
+      return `${role}: ${msg.text}`;
+    })
+    .join("\n");
+
+  return `${systemPrompt}
+
+Recent conversation:
+${conversation || "No prior conversation."}
+
+User: ${latestMessage}
+Assistant:`;
+}
+
+app.post("/api/chat", async (req, res) => {
   try {
-    const { intensity, trigger } = req.body;
+    const { message, history = [] } = req.body;
 
-    if (!intensity || !trigger) {
+    if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
-        reframe: "Please provide both intensity and trigger."
+        reply: "Please send a valid message.",
       });
     }
 
-    const prompt = `You are a compassionate CBT therapist helping someone in recovery from gambling addiction.
-
-The user is experiencing a gambling urge with intensity ${intensity} out of 10.
-Their trigger is: "${trigger}"
-
-Respond with a warm, grounding 2–3 sentence CBT reframe to help them sit with this urge without acting on it.
-Focus on cognitive reframing, not willpower. Be human, not clinical. Do not use bullet points or lists.`;
-
-    console.log("🤖 Calling Gemini...");
+    const cleanHistory = sanitizeHistory(history);
+    const cleanMessage = message.trim().slice(0, 4000);
+    const prompt = buildPrompt(cleanHistory, cleanMessage);
 
     const response = await fetch(GEMINI_URL, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         contents: [
           {
-            parts: [{ text: prompt }]
-          }
-        ]
-      })
+            parts: [{ text: prompt }],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.9,
+          topK: 40,
+          topP: 0.95,
+          maxOutputTokens: 220,
+        },
+      }),
     });
 
     const data = await response.json();
 
-    console.log("Gemini response received");
+    if (!response.ok) {
+      console.error("Gemini API error:", data);
+      return res.status(500).json({
+        reply:
+          "I’m having trouble responding right now, but stay with me for a second. Take one slow breath and tell me what the urge feels like in your body right now.",
+      });
+    }
 
-    const reframe =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "That urge is real, and so is your strength in pausing right now. Take three slow breaths — the urge will peak and pass like a wave.";
+    const reply =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+      "I’m here with you. Tell me what happened right before the urge showed up.";
 
-    res.json({ reframe });
-
-  } catch (err) {
-    console.error("🔥 Gemini error:", err);
-
+    res.json({ reply });
+  } catch (error) {
+    console.error("Server error:", error);
     res.status(500).json({
-      reframe:
-        "That urge is real, and so is your strength in pausing right now. Take three slow breaths — the urge will peak and pass like a wave."
+      reply:
+        "I couldn’t respond properly just now, but I’m still here with you. Tell me what triggered this moment, and we’ll slow it down together.",
     });
   }
 });
 
-
-/*
-|--------------------------------------------------------------------------
-| SERVER START
-|--------------------------------------------------------------------------
-*/
 app.listen(PORT, () => {
-  console.log(`🚀 Fold server running at http://localhost:${PORT}`);
+  console.log(`Fold server running at http://localhost:${PORT}`);
 });
