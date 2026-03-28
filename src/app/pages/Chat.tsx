@@ -51,7 +51,7 @@ export function Chat() {
   };
 
   return (
-    <div className="h-[calc(100vh-280px)] flex flex-col">
+    <div className="flex flex-col" style={{ height: 'calc(100vh - 180px)' }}>
       <Card className="flex-1 bg-zinc-900 border-2 shadow-lg flex flex-col overflow-hidden" style={{ borderColor: '#6B5010' }}>
         {/* Chat Header */}
         <div className="bg-red-950 p-4 border-b-2" style={{ borderColor: '#6B5010' }}>

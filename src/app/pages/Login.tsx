@@ -14,7 +14,7 @@ export function Login() {
     e.preventDefault();
     // TODO: Integrate with your actual authentication logic
     console.log("Login attempted with:", { email, password });
-    navigate("/");
+    navigate("/app");
   };
 
   return (

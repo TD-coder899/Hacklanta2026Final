@@ -224,13 +224,13 @@ export function Dashboard() {
       <Card className="bg-red-950 border-2 p-6 shadow-lg" style={{ borderColor: '#6B5010' }}>
         <h3 className="text-xl font-bold mb-4" style={{ color: '#B8860B' }}>Quick Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link to="/log-urge" className="text-center text-zinc-950 font-bold py-4 px-6 rounded-lg shadow-lg transition-all duration-200 hover:scale-105" style={{ backgroundColor: '#8B6914' }}>
+          <Link to="/app/log-urge" className="text-center text-zinc-950 font-bold py-4 px-6 rounded-lg shadow-lg transition-all duration-200 hover:scale-105" style={{ backgroundColor: '#8B6914' }}>
             Log New Urge
           </Link>
-          <Link to="/chat" className="text-center bg-red-900 hover:bg-red-800 font-bold py-4 px-6 rounded-lg shadow-lg transition-all duration-200 hover:scale-105" style={{ color: '#B8860B' }}>
+          <Link to="/app/chat" className="text-center bg-red-900 hover:bg-red-800 font-bold py-4 px-6 rounded-lg shadow-lg transition-all duration-200 hover:scale-105" style={{ color: '#B8860B' }}>
             Start Chat Session
           </Link>
-          <Link to="/slot-machine" className="text-center text-zinc-950 font-bold py-4 px-6 rounded-lg shadow-lg transition-all duration-200 hover:scale-105" style={{ backgroundColor: '#8B6914' }}>
+          <Link to="/app/slot-machine" className="text-center text-zinc-950 font-bold py-4 px-6 rounded-lg shadow-lg transition-all duration-200 hover:scale-105" style={{ backgroundColor: '#8B6914' }}>
             Use Coping Tool
           </Link>
         </div>

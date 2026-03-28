@@ -5,16 +5,16 @@ export function Layout() {
   const location = useLocation();
 
   const navItems = [
-    { path: "/", label: "Dashboard", icon: LayoutDashboard },
-    { path: "/log-urge", label: "Log Urge", icon: Plus },
-    { path: "/chat", label: "Chat Bot", icon: MessageCircle },
-    { path: "/history", label: "History", icon: History },
-    { path: "/slot-machine", label: "Coping Tools", icon: Dices },
+    { path: "/app", label: "Dashboard", icon: LayoutDashboard },
+    { path: "/app/log-urge", label: "Log Urge", icon: Plus },
+    { path: "/app/chat", label: "Chat Bot", icon: MessageCircle },
+    { path: "/app/history", label: "History", icon: History },
+    { path: "/app/slot-machine", label: "Coping Tools", icon: Dices },
   ];
 
   const isActive = (path: string) => {
-    if (path === "/" && location.pathname === "/") return true;
-    if (path !== "/" && location.pathname.startsWith(path)) return true;
+    if (path === "/app" && location.pathname === "/app") return true;
+    if (path !== "/app" && location.pathname.startsWith(path)) return true;
     return false;
   };
 

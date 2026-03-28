@@ -27,7 +27,7 @@ export function LogUrge() {
     alert('✅ Urge logged successfully!\n\nYou can view it in your History and see it reflected in your Dashboard charts.');
     
     // Navigate back to dashboard
-    navigate('/');
+    navigate('/app');
   };
 
   const intensityLabels = ['Very Low', 'Low', 'Moderate', 'High', 'Very High'];
@@ -109,7 +109,7 @@ export function LogUrge() {
               value={formData.trigger}
               onChange={(e) => setFormData({ ...formData, trigger: e.target.value })}
               className="w-full p-3 rounded-lg border-2 bg-zinc-800 text-zinc-100 focus:outline-none focus:ring-2"
-              style={{ borderColor: '#6B5010', focusRingColor: '#8B6914' }}
+              style={{ borderColor: '#6B5010' }}
               required
             >
               <option value="">Select a trigger...</option>
@@ -231,7 +231,7 @@ export function LogUrge() {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/app')}
               className="px-6 py-4 rounded-lg font-bold border-2 transition-all duration-200"
               style={{ borderColor: '#6B5010', color: '#B8860B' }}
             >
