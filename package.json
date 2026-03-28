@@ -1,11 +1,28 @@
 {
-  "name": "@figma/my-make-file",
+  "name": "urgetracker-template",
+  "description": "A React + TypeScript template for building gambling urge tracking and CBT companion web applications",
+  "version": "1.0.0",
+  "author": "Your Name",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "typescript",
+    "cbt",
+    "mental-health",
+    "gambling-addiction",
+    "template",
+    "tailwindcss"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/urgetracker-template"
+  },
   "private": true,
-  "version": "0.0.1",
   "type": "module",
   "scripts": {
+    "dev": "vite",
     "build": "vite build",
-    "dev": "vite"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",

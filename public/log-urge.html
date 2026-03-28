@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log New Urge - UrgeTracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #09090b;
+            color: #e4e4e7;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            color: #B8860B;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #a1a1aa;
+            font-size: 16px;
+        }
+
+        /* Cards */
+        .card {
+            background: #27272a;
+            border: 2px solid #6B5010;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.emergency {
+            background: #7f1d1d;
+            border-color: #991b1b;
+            display: flex;
+            align-items: start;
+            gap: 15px;
+        }
+
+        .card.emergency .icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .emergency-text {
+            flex: 1;
+        }
+
+        .emergency-text h3 {
+            color: #B8860B;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .emergency-text p {
+            color: #fca5a5;
+            font-size: 14px;
+        }
+
+        .emergency-text a {
+            color: #D4A82E;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #B8860B;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        label .icon {
+            font-size: 20px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 12px;
+            border-radius: 8px;
+            appearance: none;
+            cursor: pointer;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #B8860B;
+            cursor: pointer;
+            border: 3px solid #09090b;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #B8860B;
+            cursor: pointer;
+            border: 3px solid #09090b;
+        }
+
+        .intensity-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .intensity-display .value {
+            text-align: center;
+        }
+
+        .intensity-display .value .number {
+            font-size: 48px;
+            color: #B8860B;
+            font-weight: 700;
+        }
+
+        .intensity-display .value .label {
+            color: #8B6914;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .intensity-display span {
+            color: #71717a;
+            font-size: 13px;
+        }
+
+        select, input[type="text"], textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: #18181b;
+            border: 2px solid #6B5010;
+            border-radius: 8px;
+            color: #e4e4e7;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        select:focus, input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #8B6914;
+            background: #27272a;
+        }
+
+        select option {
+            background: #18181b;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        ::placeholder {
+            color: #71717a;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        button {
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: #8B6914;
+            color: #09090b;
+            box-shadow: 0 4px 16px rgba(139, 105, 20, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #B8860B;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(184, 134, 11, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #B8860B;
+            border: 2px solid #6B5010;
+        }
+
+        .btn-secondary:hover {
+            background: #6B5010;
+        }
+
+        /* Tips Card */
+        .tips-card {
+            background: #18181b;
+        }
+
+        .tips-card h3 {
+            color: #B8860B;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .tips-card ul {
+            list-style: none;
+        }
+
+        .tips-card li {
+            color: #a1a1aa;
+            padding: 10px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .tips-card strong {
+            color: #e4e4e7;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .intensity-display {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Log New Urge</h1>
+            <p>Track your urges to identify patterns and measure your progress</p>
+        </div>
+
+        <!-- Emergency Banner -->
+        <div class="card emergency">
+            <div class="icon">🆘</div>
+            <div class="emergency-text">
+                <h3>In Crisis?</h3>
+                <p>Call the National Problem Gambling Helpline: <a href="tel:1-800-522-4700">1-800-522-4700</a> (Available 24/7)</p>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <div class="card">
+            <form id="urgeForm">
+                <!-- Intensity Slider -->
+                <div class="form-group">
+                    <label>
+                        <span class="icon">📊</span>
+                        Urge Intensity
+                    </label>
+                    <input type="range" id="intensity" min="1" max="10" value="5">
+                    <div class="intensity-display">
+                        <span>1 (Mild)</span>
+                        <div class="value">
+                            <div class="number" id="intensityValue">5</div>
+                            <div class="label" id="intensityLabel">Moderate</div>
+                        </div>
+                        <span>10 (Severe)</span>
+                    </div>
+                </div>
+
+                <!-- Trigger -->
+                <div class="form-group">
+                    <label>
+                        <span class="icon">⚠️</span>
+                        What triggered this urge?
+                    </label>
+                    <select id="trigger" required>
+                        <option value="">Select a trigger...</option>
+                        <option value="stress">Stress (work, life, relationships)</option>
+                        <option value="boredom">Boredom / Nothing to do</option>
+                        <option value="financial">Financial pressure</option>
+                        <option value="social">Social situation / Peer pressure</option>
+                        <option value="advertisement">Saw gambling ad / passed casino</option>
+                        <option value="emotions">Negative emotions (anger, sadness, loneliness)</option>
+                        <option value="celebration">Celebrating / Positive mood</option>
+                        <option value="money">Had money available</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Location -->
+                <div class="form-group">
+                    <label>
+                        <span class="icon">📍</span>
+                        Where were you?
+                    </label>
+                    <select id="location" required>
+                        <option value="">Select location...</option>
+                        <option value="home">Home</option>
+                        <option value="work">Work</option>
+                        <option value="casino">Casino / Gambling venue</option>
+                        <option value="car">In car / Commuting</option>
+                        <option value="public">Public place</option>
+                        <option value="online">Online / On phone</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Emotions -->
+                <div class="form-group">
+                    <label>
+                        <span class="icon">💭</span>
+                        What emotions were you feeling?
+                    </label>
+                    <input type="text" id="emotions" placeholder="e.g., anxious, frustrated, excited, lonely" required>
+                </div>
+
+                <!-- Thoughts -->
+                <div class="form-group">
+                    <label>
+                        <span class="icon">🧠</span>
+                        What thoughts were going through your mind?
+                    </label>
+                    <textarea id="thoughts" placeholder="e.g., 'I can win it all back', 'Just one more bet', 'I deserve this'" required></textarea>
+                </div>
+
+                <!-- Duration -->
+                <div class="form-group">
+                    <label>
+                        <span class="icon">⏱️</span>
+                        How long did the urge last?
+                    </label>
+                    <select id="duration" required>
+                        <option value="">Select duration...</option>
+                        <option value="1-5">1-5 minutes</option>
+                        <option value="5-15">5-15 minutes</option>
+                        <option value="15-30">15-30 minutes</option>
+                        <option value="30-60">30-60 minutes</option>
+                        <option value="1-2">1-2 hours</option>
+                        <option value="2+">More than 2 hours</option>
+                        <option value="ongoing">Still ongoing</option>
+                    </select>
+                </div>
+
+                <!-- Additional Notes -->
+                <div class="form-group">
+                    <label>
+                        <span class="icon">📝</span>
+                        Additional Notes (Optional)
+                    </label>
+                    <textarea id="notes" placeholder="Any other details you want to remember..."></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">Save Urge</button>
+                    <button type="button" class="btn-secondary" onclick="window.location.href='/'">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="card tips-card">
+            <h3>💡 Why Track Urges?</h3>
+            <ul>
+                <li>• <strong>Identify patterns</strong> - See what triggers your urges most often</li>
+                <li>• <strong>Measure progress</strong> - Watch urge frequency and intensity decrease over time</li>
+                <li>• <strong>Plan ahead</strong> - Know your high-risk situations and prepare coping strategies</li>
+                <li>• <strong>Celebrate wins</strong> - Every urge you resist is a victory worth tracking</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Intensity slider
+        const intensitySlider = document.getElementById('intensity');
+        const intensityValue = document.getElementById('intensityValue');
+        const intensityLabel = document.getElementById('intensityLabel');
+
+        const labels = ['Very Low', 'Very Low', 'Low', 'Low', 'Moderate', 'Moderate', 'High', 'High', 'Very High', 'Very High'];
+
+        intensitySlider.addEventListener('input', function() {
+            const value = this.value;
+            intensityValue.textContent = value;
+            intensityLabel.textContent = labels[value - 1];
+
+            // Update slider gradient
+            const percentage = ((value - 1) / 9) * 100;
+            this.style.background = `linear-gradient(to right, #8B6914 0%, #8B6914 ${percentage}%, #3f3f46 ${percentage}%, #3f3f46 100%)`;
+        });
+
+        // Initial gradient
+        intensitySlider.dispatchEvent(new Event('input'));
+
+        // Form submission
+        document.getElementById('urgeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = {
+                intensity: document.getElementById('intensity').value,
+                trigger: document.getElementById('trigger').value,
+                location: document.getElementById('location').value,
+                emotions: document.getElementById('emotions').value,
+                thoughts: document.getElementById('thoughts').value,
+                duration: document.getElementById('duration').value,
+                notes: document.getElementById('notes').value,
+                timestamp: new Date().toISOString()
+            };
+
+            console.log('Urge logged:', formData);
+            
+            // TODO: Send to your backend/database
+            alert('Urge logged successfully! ✅\n\nThis data is ready for integration with your backend system.');
+            
+            // Redirect back to dashboard
+            window.location.href = '/';
+        });
+    </script>
+</body>
+</html>

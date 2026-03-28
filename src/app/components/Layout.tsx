@@ -1,11 +1,12 @@
 import { Outlet, Link, useLocation } from "react-router";
-import { LayoutDashboard, MessageCircle, History, Dices, LogOut } from "lucide-react";
+import { LayoutDashboard, MessageCircle, History, Dices, LogOut, Plus } from "lucide-react";
 
 export function Layout() {
   const location = useLocation();
 
   const navItems = [
     { path: "/", label: "Dashboard", icon: LayoutDashboard },
+    { path: "/log-urge", label: "Log Urge", icon: Plus },
     { path: "/chat", label: "Chat Bot", icon: MessageCircle },
     { path: "/history", label: "History", icon: History },
     { path: "/slot-machine", label: "Coping Tools", icon: Dices },
